@@ -2,6 +2,9 @@
 
 namespace TestAuth2.DTOs.Auth
 {
+    /// <summary>
+    /// 
+    /// </summary>
     public class RegisterRequest
     {
         [Required]

@@ -11,6 +11,11 @@ using TestAuth2.Data;
 using TestAuth2.Entities;
 using TestAuth2.Services;
 using TestAuth2.Services.Imp;
+using Swashbuckle.AspNetCore;
+using Swashbuckle.AspNetCore.SwaggerUI;
+using Microsoft.OpenApi;
+using Asp.Versioning;
+using Asp.Versioning.ApiExplorer;
 
 namespace TestAuth2
 {
@@ -23,8 +28,78 @@ namespace TestAuth2
             // Add services to the container.
 
             builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();
+            
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                var xmlFileName = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFileName));
+
+                options.AddSecurityDefinition(
+                "Bearer",
+                new OpenApiSecurityScheme
+                {
+                    In = ParameterLocation.Header,
+                    Description = "Please enter a valid token.",
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    BearerFormat = "JWT",
+                    Scheme = "Bearer",
+                }
+            );
+
+                options.AddSecurityRequirement(document => new() { [new OpenApiSecuritySchemeReference("Bearer", document)] = [] });
+
+                options.SwaggerDoc("v1", new()
+                {
+                    Version = "v1",
+                    Title = "TestAuth2 API",
+                    Description = "An ASP.NET Core Web API for TestAuth2",
+                    Contact = new OpenApiContact()
+                    {
+                        Name = "Contact name",
+                        Email = "hello@gmail.com",
+                    }
+                });
+
+                options.SwaggerDoc("v2", new()
+                {
+                    Version = "v2",
+                    Title = "TestAuth2 v2 API",
+                    Description = "An ASP.NET Core Web API for TestAuth2",
+                    Contact = new OpenApiContact()
+                    {
+                        Name = "Contact name",
+                        Email = "hello@gmail.com",
+                    }
+                });
+            });
+
+            builder.Services.AddApiVersioning(options =>
+            {
+                options.DefaultApiVersion = new Asp.Versioning.ApiVersion(1, 0);
+                options.AssumeDefaultVersionWhenUnspecified = true;
+                options.ReportApiVersions = true;
+                options.ApiVersionReader = new UrlSegmentApiVersionReader();
+            })
+            .AddMvc().AddApiExplorer(options =>
+            {
+                options.GroupNameFormat = "'v'VVV";
+                options.SubstituteApiVersionInUrl = true;
+            });
+
+            builder.Services.AddApiVersioning(options =>
+            {
+                options.DefaultApiVersion = new Asp.Versioning.ApiVersion(2, 0);
+                options.AssumeDefaultVersionWhenUnspecified = true;
+                options.ReportApiVersions = true;
+                options.ApiVersionReader = new UrlSegmentApiVersionReader();
+            })
+            .AddMvc().AddApiExplorer(options =>
+            {
+                options.GroupNameFormat = "'v'VVV";
+                options.SubstituteApiVersionInUrl = true;
+            });
 
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -108,6 +183,8 @@ namespace TestAuth2
             //}
             );
 
+            
+
             var app = builder.Build();
 
             #region Data Seeder
@@ -120,10 +197,22 @@ namespace TestAuth2
             }
             #endregion
 
+            
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                app.UseSwagger();
+
+                app.UseSwaggerUI(settings =>
+                {
+                    var provider = app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
+                    foreach (var description in provider.ApiVersionDescriptions)
+                    {
+                        settings.SwaggerEndpoint(
+                            $"/swagger/{description.GroupName}/swagger.json",
+                            description.GroupName);
+                    }
+                });
             }
 
             app.UseHttpsRedirection();

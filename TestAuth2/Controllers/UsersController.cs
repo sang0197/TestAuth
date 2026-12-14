@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -9,6 +10,8 @@ using TestAuth2.DTOs.Auth;
 
 namespace TestAuth2.Controllers
 {
+    [Tags("Authentication")]
+    [ApiVersion("1")]
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]

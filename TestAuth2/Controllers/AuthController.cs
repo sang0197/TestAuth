@@ -1,10 +1,17 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using TestAuth2.DTOs.Auth;
 using TestAuth2.Services;
 
 namespace TestAuth2.Controllers
 {
+    /// <summary>
+    /// Authentication controller
+    /// </summary>
+    [Tags("Authentication")]
+    [ApiVersion("1")]
+    [ApiVersion("2")]
     [ApiController]
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
@@ -16,7 +23,21 @@ namespace TestAuth2.Controllers
             _authService = authService;
         }
 
+        /// <summary>
+        /// Registers a new user.
+        /// </summary>
+        /// <remarks>
+        /// This endpoint allows a new user to register for an account.
+        /// </remarks>
+        /// <param name="request">The registration details.</param>
+        /// <returns>An HTTP 201 response when registration succeeds, or an HTTP 409 conflict response when the username or email
+        /// already exists.</returns>
+        /// <response code="201">Registration successful.</response>
+        /// <response code="409">Username or email already exists.</response>
+        /// <response code="400">Invalid request data.</response>
+        
         [HttpPost("register")]
+        
         public async Task<IActionResult> Register(
             RegisterRequest request)
         {
@@ -36,6 +57,7 @@ namespace TestAuth2.Controllers
             });
         }
 
+        [ApiExplorerSettings(IgnoreApi = true)]
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request)
         {
@@ -52,6 +74,7 @@ namespace TestAuth2.Controllers
             return Ok(result);
         }
 
+        [EndpointName("RefreshAccessToken")]
         [HttpPost("refresh")]
         public async Task<IActionResult> Refresh(RefreshRequest request)
         {
